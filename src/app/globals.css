@@ -2,18 +2,49 @@
 @import "tw-animate-css";
 @import "./comwit-tokens.css";
 
-/* Project theme: override comwit-tokens.css L0 values here, without editing components.
+/* 데이라이트룸 테마. 진단실처럼 색이 없는 회백색과 먹색만 쓴다. 화면의 색은 천 한 장뿐이다.
+   아래 색을 바꾸면 사이트와 관리자 전체가 바뀐다. 전역 요소 규칙은 @layer base 안에 둔다. */
+:root {
+  --canvas: #ececeb; /* 낮 빛이 고른 벽 */
+  --canvas-raised: #f8f8f7;
+  --canvas-overlay: #f8f8f7;
+  --surface-subtle: #e2e2e0;
+  --fill: #dadad8;
+  --fill-strong: #cbcbc8;
 
-   :root {
-     --brand: #0b68ba;         Buttons, links, focus, and selection
-     --brand-strong: #08528f;  Hover
-     --radius-scale: 0.6;     Scale all radii
-   }
+  --ink: #1c1e1e;
+  --ink-soft: #3f4343;
+  --ink-muted: #5c6060;
+  --ink-subtle: #7f8484;
 
-   Put global element rules (button, h1, etc.) in @layer base. Unlayered rules
-   override Tailwind utilities and silently alter press states, focus rings, and fonts. */
+  --line: #d3d3d0;
+  --line-strong: #a2a5a4;
+
+  --brand: #1c1e1e;
+  --brand-strong: #000000;
+  --brand-ink: #1c1e1e;
+  --brand-surface: #dededb;
+
+  --display-font: var(--font-sans);
+  --text-scale: 1.02;
+  /* 천을 자른 모서리처럼 각지게 둔다. */
+  --radius: 0px;
+  --card-radius: 0px;
+  --sheet-radius: 0px;
+  --pill-radius: 0px;
+}
+
+@theme inline {
+  /* 이름과 큰 색 이름에만 쓰는 가는 산세리프. 한글은 프리텐다드로 넘어간다. */
+  --font-latin: "Albert Sans Variable", var(--font-sans);
+}
 
 @layer base {
+  /* 한글이 낱말 가운데에서 끊기지 않게 한다. */
+  body {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
   /* Always reserve the page scrollbar's space so layouts keep the same width whether or
      not the page scrolls. Dialog scroll locks (react-remove-scroll) add a margin equal to
      the scrollbar width; the gutter already holds that space, so cancel the margin.
@@ -23,5 +54,76 @@
   }
   html body[data-scroll-locked] {
     margin-right: 0 !important;
+  }
+}
+
+/* 새 천이 턱 아래에서 쏟아져 앞의 천을 덮는다. */
+@property --fall {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 130%;
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .fall {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--fall) - 26%), transparent var(--fall));
+    mask-image: linear-gradient(to bottom, #000 calc(var(--fall) - 26%), transparent var(--fall));
+    animation: fall 1.15s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+  }
+  .settle {
+    animation: settle 0.9s cubic-bezier(0.2, 0.75, 0.2, 1) 0.3s both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fall,
+    .settle {
+      animation-duration: 1ms;
+      animation-delay: 0ms;
+    }
+  }
+}
+
+@keyframes fall {
+  from {
+    --fall: 30%;
+  }
+  to {
+    --fall: 130%;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(-0.14em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 첫 화면의 크기. 휴대폰은 아래 탭(3.5rem)을 뺀 높이를 채우고, 낮은 화면에서는 줄이지 않고 아래로 길어진다.
+   큰 색 이름은 가장 긴 이름(--em, 글자 수로 셈한 너비)이 들어가는 크기로 네 이름이 모두 같다. */
+@layer components {
+  .hero {
+    height: max(27rem, calc(100svh - 3.5rem - env(safe-area-inset-bottom)));
+  }
+  .hero-word {
+    font-size: min(27vw, calc((100vw - 2.5rem) / var(--em)));
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+  @media (width >= 48rem) {
+    .hero {
+      height: max(34rem, 100svh);
+    }
+    .hero-word {
+      font-size: min(17rem, 30svh, calc((100vw - 5rem) * 0.72 / var(--em)));
+    }
   }
 }
