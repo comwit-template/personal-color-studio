@@ -52,6 +52,8 @@ export function readCompare(studio: Studio, params: { get(key: string): string |
   }
 }
 
+export const duration = (minutes: number): string => `${minutes}분`
+
 /** 90 → 1시간 30분 */
 export function spanLabel(minutes: number): string {
   const [hours, rest] = [Math.floor(minutes / 60), minutes % 60]

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { Button } from '@/lib/components/ui/button'
-import { spanLabel, type Studio } from '@/lib/studio'
+import { duration, type Studio } from '@/lib/studio'
 import { cn } from '@/lib/utils'
 import { container, Guides, pageTitle, Photo, Picture, sectionTitle } from '@/services/app/_components'
 import { useStudio } from '@/services/app/state/studio'
@@ -26,11 +26,11 @@ export default function Process() {
           <Guides rows={studio.guides} className="mt-6" />
         </section>
         <section>
-          <h2 className={sectionTitle}>결과는 이렇게 봐 주세요</h2>
+          <h2 className={sectionTitle}>진단 결과 활용법</h2>
           <p className="mt-6 border-t border-foreground pt-5 text-body text-pretty text-soft-foreground">{studio.notes.advice}</p>
           <div className="mt-8 flex flex-wrap gap-2">
-            <Button asChild className="h-13 px-7 text-body font-medium"><Link href="/reserve">진단 예약</Link></Button>
-            <Button asChild variant="outline" className="h-13 px-7 text-body"><Link href="/compare">두 색 대 보기</Link></Button>
+            <Button asChild className="h-13 px-7 text-body font-medium"><Link href="/reserve">진단 코스 선택</Link></Button>
+            <Button asChild variant="outline" className="h-13 px-7 text-body"><Link href="/compare">두 색 비교</Link></Button>
           </div>
         </section>
       </div>
@@ -38,13 +38,13 @@ export default function Process() {
   )
 }
 
-/** 차례마다 걸리는 시간만큼 위의 띠가 길어진다. */
+/** 차례마다 소요 시간만큼 위의 띠가 길어진다. */
 function Steps({ studio }: { studio: Studio }) {
   const { steps } = studio.process
   const total = steps.reduce((sum, { minutes }) => sum + minutes, 0)
   return (
     <section className={cn(container, 'pt-16 md:pt-28')}>
-      <h2 className={sectionTitle}>{total ? `${spanLabel(total)}의 차례` : '진단 차례'}</h2>
+      <h2 className={sectionTitle}>{total ? `진단 순서 · ${duration(total)} 기준` : '진단 차례'}</h2>
       {total ? (
         <div aria-hidden="true" className="mt-6 flex gap-1 md:mt-10">
           {steps.map(({ title, minutes }) => (

@@ -10,7 +10,7 @@ export function CourseSection({ studio, onChange }: { studio: Studio; onChange(c
   const setResult = (change: Partial<Studio['result']>) => onChange({ result: { ...result, ...change } })
   return (
     <>
-      <AdminSection title="코스와 가격" description="걸리는 시간만큼 예약표를 비워요. 혼자나 둘이 가운데 하나를 고르고, 더하기는 시간과 값을 더해요.">
+      <AdminSection title="코스와 가격" description="1인 또는 2인 코스에 추가 옵션의 시간과 금액을 합산합니다.">
         <RowsEditor rows={courses} noun="코스" blank={() => ({ id: crypto.randomUUID().slice(0, 8), name: '', kind: 'one' as Kind, line: '', minutes: 90, price: 0 })} onChange={(rows) => onChange({ courses: rows })}>
           {(row, change) => (
             <>
@@ -18,7 +18,7 @@ export function CourseSection({ studio, onChange }: { studio: Studio; onChange(c
               <PickChips label="갈래" options={Object.values(KINDS)} value={KINDS[row.kind]} onChange={(label) => change({ kind: (Object.keys(KINDS) as Kind[]).find((kind) => KINDS[kind] === label)! })} />
               <div className="sm:col-span-2"><TextInput label="한 줄 설명" value={row.line} onChange={(line) => change({ line })} /></div>
               <NumberInput label="걸리는 시간" unit="분" value={row.minutes} onChange={(minutes) => change({ minutes })} />
-              <NumberInput label="가격" unit="원" value={row.price} helperText="둘이는 두 분을 더한 값이에요." onChange={(price) => change({ price })} />
+              <NumberInput label="가격" unit="원" value={row.price} helperText="2인 코스는 두 분의 총액을 입력해 주세요." onChange={(price) => change({ price })} />
             </>
           )}
         </RowsEditor>

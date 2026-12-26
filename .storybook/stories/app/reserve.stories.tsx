@@ -24,6 +24,6 @@ export const Time: Story = {
 export const Picking: Story = {
   name: '코스 누르기',
   play: async ({ canvasElement }) => {
-    await userEvent.click(await within(canvasElement).findByRole('button', { name: /^둘이 함께/ }))
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: /^2인 진단/ }))
   },
 }

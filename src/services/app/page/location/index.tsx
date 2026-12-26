@@ -47,7 +47,7 @@ export default function Location() {
         </section>
       </div>
       <ul className="grid gap-x-8 gap-y-10 pt-20 md:grid-cols-3 md:pt-32">
-        {[{ name: '들어오는 문', text: '', image: location.image }, ...space].map((scene) => (
+        {[{ name: '스튜디오 입구', text: '', image: location.image }, ...space].map((scene) => (
           <li key={scene.name}>
             <Photo image={scene.image} alt={`${koreanName} ${scene.name}`} sizes="(min-width: 768px) 32vw, 100vw" className="aspect-[3/2] w-full max-md:-mx-5 max-md:w-[calc(100%+2.5rem)] max-md:max-w-none" />
             <h2 className="mt-4 text-body font-medium">{scene.name}</h2>
@@ -69,12 +69,12 @@ function CopyButton({ text }: { text: string }) {
       onClick={() =>
         navigator.clipboard.writeText(text).then(
           () => setCopied(true),
-          () => toast.error('복사하지 못했어요. 주소를 길게 눌러 주세요.'),
+          () => toast.error('주소를 복사하지 못했습니다. 주소를 길게 눌러 주세요.'),
         )
       }
     >
       {copied ? <CheckIcon /> : <CopyIcon />}
-      {copied ? '복사했어요' : '주소 복사'}
+      {copied ? '복사 완료' : '주소 복사'}
     </Button>
   )
 }

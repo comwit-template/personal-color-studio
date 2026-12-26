@@ -40,7 +40,7 @@ export function CompareStudio({ studio, compare, onChange, children }: { studio:
             </div>
             <Rack colors={studio.colors} value={compare[side]} other={compare[other]} label={`${SIDES[side]} 천의 색`} onChange={(color) => onChange({ ...compare, [side]: color })} />
             {studio.faces.length > 1 ? (
-              <div role="radiogroup" aria-label="견본 얼굴" className="mt-4 grid grid-cols-3 gap-1.5">
+              <div role="radiogroup" aria-label="모델 피부 톤" className="mt-4 grid grid-cols-3 gap-1.5">
                 {studio.faces.map((item) => (
                   <Button key={item.id} type="button" role="radio" variant="plain" size="none" aria-checked={item.id === face.id} onClick={() => onChange({ ...compare, faceId: item.id })} className={cn('flex h-11 items-center justify-center gap-2 border text-label font-normal', item.id === face.id ? 'border-foreground' : 'border-border text-muted-foreground hover:border-border-strong')}>
                     <span aria-hidden="true" style={{ backgroundColor: item.hex }} className="size-3.5 rounded-full" />{item.name}
@@ -49,7 +49,7 @@ export function CompareStudio({ studio, compare, onChange, children }: { studio:
               </div>
             ) : null}
             <TraySlots tray={tray} className="mt-6" />
-            <Button asChild className="mt-4 h-14 w-full text-body font-medium"><Link href="/reserve">{tray.colors.length ? '이 색들로 진단 예약' : '진단 예약'}</Link></Button>
+            <Button asChild className="mt-4 h-14 w-full text-body font-medium"><Link href="/reserve">{tray.colors.length ? '담은 색으로 코스 선택' : '진단 코스 선택'}</Link></Button>
           </div>
         </div>
       </div>
@@ -112,7 +112,7 @@ function Pairs({ studio, compare, onPick }: { studio: Studio; compare: Compare; 
   if (!pairs.length) return null
   return (
     <div className="mt-10 lg:mt-8">
-      <h3 className="text-label font-medium">차이가 잘 보이는 짝</h3>
+      <h3 className="text-label font-medium">추천 비교 색상</h3>
       <ul className="no-scrollbar -mx-5 mt-3 flex snap-x gap-2 overflow-x-auto px-5 md:-mx-10 md:px-10 lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:px-0">
         {pairs.map(({ left, right, line }) => {
           const on = left.id === compare.left.id && right.id === compare.right.id

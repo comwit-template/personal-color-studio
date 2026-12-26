@@ -1,19 +1,20 @@
 'use client'
 
+import { sampleSite } from '@/lib/site-mode'
 import { clockLabel, shortDay, WEEKDAYS, weekday } from '@/lib/booking'
 import { Button } from '@/lib/components/ui/button'
-import { coursesLabel, spanLabel, won } from '@/lib/studio'
+import { coursesLabel, duration, won } from '@/lib/studio'
 import type { Tray } from '@/services/app/_components'
 import type { Draft, Step } from './use-draft'
 
 export type BarProps = { step: Step; ready: boolean; busy: boolean; draft: Draft; tray: Tray; onNext(): void }
 
-const NEXT: Record<Step, string> = { course: '시각 고르기', time: '예약자 적기', person: '확인하기', confirm: '예약 신청' }
+const NEXT: Record<Step, string> = { course: '날짜·시간 선택', time: '예약자 정보 입력', person: '신청 내용 확인', confirm: sampleSite ? '체험 내역 저장' : '예약 신청' }
 
 export function NextButton({ step, ready, busy, onNext }: BarProps) {
   return (
     <Button type="button" className="h-13 w-full text-body font-medium" disabled={!ready || busy} onClick={onNext}>
-      {busy ? '보내는 중…' : NEXT[step]}
+      {busy ? '처리 중…' : NEXT[step]}
     </Button>
   )
 }
@@ -25,10 +26,10 @@ export function NextBar(props: BarProps) {
   const when = day ? `${shortDay(day)} ${WEEKDAYS[weekday(day)]}${time ? ` ${clockLabel(time.start)}` : ''}` : '날짜를 골라 주세요'
   const [first, second] =
     props.step === 'course'
-      ? [coursesLabel(work.courses), `${spanLabel(work.minutes)}, ${won(work.price)}`]
-      : [when, day && !time ? '시각을 골라 주세요' : [coursesLabel(work.courses), time?.consultant.name].filter(Boolean).join(', ')]
+      ? [coursesLabel(work.courses), `${duration(work.minutes)} · 총 ${won(work.price)}`]
+      : [when, day && !time ? '시간을 선택해 주세요' : [coursesLabel(work.courses), time?.consultant.name].filter(Boolean).join(', ')]
   return (
-    <div className="fixed inset-x-0 bottom-0 z-appbar flex items-center gap-4 border-t border-border bg-popover px-5 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-appbar flex items-center gap-2 border-t border-border bg-popover px-5 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:hidden">
       <p className="min-w-0 flex-1 leading-snug tabular-nums">
         <span className="block truncate text-label font-medium">{first}</span>
         <span className="block truncate text-label text-muted-foreground">{second}</span>

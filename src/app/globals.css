@@ -114,7 +114,7 @@
     height: max(27rem, calc(100svh - 3.5rem - env(safe-area-inset-bottom)));
   }
   .hero-word {
-    font-size: min(27vw, calc((100vw - 2.5rem) / var(--em)));
+    font-size: min(22vw, 11svh, calc((100vw - 2.5rem) / var(--em)));
     line-height: 0.92;
     letter-spacing: -0.045em;
   }
@@ -123,7 +123,7 @@
       height: max(34rem, 100svh);
     }
     .hero-word {
-      font-size: min(17rem, 30svh, calc((100vw - 5rem) * 0.72 / var(--em)));
+      font-size: min(17rem, 30svh, calc((100vw - 27rem) / var(--em)));
     }
   }
 }

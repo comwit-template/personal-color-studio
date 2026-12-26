@@ -6,7 +6,7 @@ import { consultantsFor, visitDays, visitTimes, workOf, type StudioView, type Vi
 
 export const STEPS = ['course', 'time', 'person', 'confirm'] as const
 export type Step = (typeof STEPS)[number]
-export const STEP_NAMES: Record<Step, string> = { course: '코스', time: '시각', person: '예약자', confirm: '확인' }
+export const STEP_NAMES: Record<Step, string> = { course: '코스', time: '일정', person: '예약자', confirm: '확인' }
 
 type Change = {
   courses?: string[]

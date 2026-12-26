@@ -1,7 +1,7 @@
 'use client'
 
 import { clockLabel, dayLabel } from '@/lib/booking'
-import { coursesLabel, spanLabel, won } from '@/lib/studio'
+import { coursesLabel, duration, won } from '@/lib/studio'
 import { Swatches } from '@/services/app/_components'
 import { NextButton, type BarProps } from './next-bar'
 
@@ -17,10 +17,10 @@ export function Summary(props: BarProps) {
       {tray.colors.length ? <Swatches colors={tray.colors} className="mt-5" /> : null}
       <dl className="mt-5 text-body">
         {[
-          ['걸리는 시간', spanLabel(work.minutes)],
-          ['진단사', who ? who.name : '누구든 좋아요'],
-          ['시각', day ? `${dayLabel(day)}${time ? ` ${clockLabel(time.start)}` : ''}` : '–'],
-          ['가격', won(work.price)],
+          ['소요 시간', duration(work.minutes)],
+          ['진단사', who ? who.name : '진단사 미지정'],
+          ['예약 일시', day ? `${dayLabel(day)}${time ? ` ${clockLabel(time.start)}` : ''}` : '–'],
+          ['총 금액', won(work.price)],
         ].map(([name, value]) => (
           <div key={name} className="flex justify-between gap-4 border-t border-border py-3"><dt className="shrink-0 text-muted-foreground">{name}</dt><dd className="text-right tabular-nums">{value}</dd></div>
         ))}

@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { Studio } from '@/lib/studio'
-import { sampleSite } from '@/lib/site-mode'
 import { cn } from '@/lib/utils'
 import { container } from '@/services/app/_components'
 import { menu } from './menu'
@@ -32,7 +31,6 @@ export function Footer({ studio }: { studio: Studio }) {
             ))}
           </ul>
         </nav>
-        {sampleSite ? <p className="text-caption md:col-span-3">견본 사이트예요. 스튜디오와 진단사, 가격, 예약 현황은 가상이고 사진은 AI로 만들었어요.</p> : null}
       </div>
     </footer>
   )

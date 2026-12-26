@@ -6,7 +6,6 @@ import { Button } from '@/lib/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/lib/components/ui/sheet'
 import { Skeleton } from '@/lib/components/ui/skeleton'
 import { clock, WEEKDAYS } from '@/lib/booking'
-import type { ImageAsset } from '@/lib/image'
 import type { ConsultantInput } from '@/lib/studio'
 import { cn } from '@/lib/utils'
 import { AdminPage, AdminPageHeader, adminCard, moved } from '@/services/admin/_components'
@@ -14,21 +13,19 @@ import { useAdminConsultant } from '@/services/admin/state/consultant'
 import { useAdminStudio } from '@/services/admin/state/studio'
 import { ConsultantForm } from './consultant-form'
 
-const blank = (image: ImageAsset): ConsultantInput => ({
-  name: '', role: '진단사', line: '', about: '', image, certificates: [], courseIds: [], active: true,
+const blank = (): ConsultantInput => ({
+  name: '', role: '진단사', line: '', about: '', image: null, certificates: [], courseIds: [], active: true,
   week: Array.from({ length: 7 }, (_, day) => ({ open: day > 1, opensAt: 600, closesAt: 1080 })),
 })
 
 export default function AdminConsultants() {
   const consultant = useAdminConsultant((state) => ({ consultants: state.consultants.load(), actions: state.actions }))
   const studio = useAdminStudio((state) => ({ content: state.content.load() }))
-  // 새 진단사는 먼저 책자 사진을 둔다. 사진을 바꾸면 그 사진이 들어간다.
-  const spare = studio.content.data?.studio.result.image
   const [editing, setEditing] = useState<{ id: string | null; consultant: ConsultantInput } | null>(null)
   const { data, isSuccess, isError, error } = consultant.consultants
   return (
     <AdminPage>
-      <AdminPageHeader title="진단사와 시간표" action={<Button type="button" className="h-11 px-5" disabled={!spare} onClick={() => spare && setEditing({ id: null, consultant: blank(spare) })}><PlusIcon /> 진단사 더하기</Button>} />
+      <AdminPageHeader title="진단사와 시간표" action={<Button type="button" className="h-11 px-5" disabled={!studio.content.data} onClick={() => setEditing({ id: null, consultant: blank() })}><PlusIcon /> 진단사 더하기</Button>} />
       {isError ? <p role="alert" className="text-body text-destructive">{error}</p> : null}
       <ul className="space-y-4">
         {!isSuccess && !isError ? [0, 1, 2].map((index) => <li key={index}><Skeleton className="h-44 w-full rounded-card" /></li>) : null}
@@ -36,7 +33,7 @@ export default function AdminConsultants() {
           const move = (to: number) => consultant.actions.reorder(moved(data, index, to).map((other) => other.id))
           return (
             <li key={id} className={cn(adminCard, 'grid gap-5 p-4 sm:grid-cols-[7rem_1fr] sm:p-5', !item.active && 'bg-secondary')}>
-              <img src={item.image.thumb ?? item.image.url} alt="" className="aspect-[4/5] w-24 object-cover sm:w-full" />
+              {item.image ? <img src={item.image.thumb ?? item.image.url} alt="" className="aspect-[4/5] w-24 object-cover sm:w-full" /> : <span aria-hidden="true" className="aspect-[4/5] w-24 border border-border bg-foreground/[0.025] sm:w-full" />}
               <div className="flex min-w-0 flex-col">
                 <div className="flex items-start justify-between gap-3">
                   <div>

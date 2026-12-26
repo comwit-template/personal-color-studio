@@ -171,7 +171,7 @@ describe('견본 예약', () => {
     }
     const made = await sampleBooking.create(input)
     expect(made).toMatchObject({ consultantName: consultant.name, courses: work.courses.map(({ name }) => name), colors: [{ name: color.name, hex: color.hex }], status: 'requested', phone: '010-0000-0000', minutes: work.minutes, price: work.price })
-    await expect(sampleBooking.create(input)).rejects.toThrow('방금 찬')
+    await expect(sampleBooking.create(input)).rejects.toThrow('방금 마감')
     // 진단과 정리 시간이 끝나는 시각까지 그 진단사의 칸이 찬다.
     const sheet = (await sampleBooking.calendar()).consultants[consultant.id].find(({ day }) => day === before.day)!
     const until = start + work.minutes + info.booking.buffer
@@ -190,8 +190,8 @@ describe('견본 예약', () => {
       name: '김결', phone: '01000000000', memo: '', answers: {}, agreed: true as const,
     })
     await expect(sampleBooking.create(input(other))).rejects.toThrow('받지 않는 코스')
-    await expect(sampleBooking.create({ ...input(mine), minutes: 10 })).rejects.toThrow('시간이나 값이 바뀌었어요')
-    await expect(sampleBooking.create({ ...input(mine), price: 0 })).rejects.toThrow('시간이나 값이 바뀌었어요')
+    await expect(sampleBooking.create({ ...input(mine), minutes: 10 })).rejects.toThrow('소요 시간이나 금액이 변경되었습니다')
+    await expect(sampleBooking.create({ ...input(mine), price: 0 })).rejects.toThrow('소요 시간이나 금액이 변경되었습니다')
     await expect(sampleBooking.create({ ...input(mine), agreed: false as true })).rejects.toThrow('개인정보')
   })
   it('아무 데도 요청을 보내지 않는다', async () => {

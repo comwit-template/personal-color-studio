@@ -15,7 +15,7 @@ export default function ComparePage() {
   return (
     <div className={cn(container, 'pb-20 md:pt-4 md:pb-32')}>
       <CompareStudio studio={view.studio} compare={readCompare(view.studio, params)} onChange={change}>
-        <h1 className={cn(pageTitle, 'max-lg:sr-only')}>두 색 대 보기</h1>
+        <h1 className={cn(pageTitle, 'max-lg:sr-only')}>두 색 비교</h1>
       </CompareStudio>
     </div>
   )

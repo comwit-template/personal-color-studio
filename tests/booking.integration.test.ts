@@ -89,7 +89,7 @@ describe('같은 진단사를 같은 시각에 두 번 예약할 수 없다', ()
     const results = await Promise.allSettled(inputs.map((input) => booking.create(input)))
     expect(results.filter(({ status }) => status === 'fulfilled')).toHaveLength(1)
     for (const result of results)
-      if (result.status === 'rejected') expect(String(result.reason)).toMatch(/방금 다른 분|방금 찬/)
+      if (result.status === 'rejected') expect(String(result.reason)).toMatch(/방금 다른 분|방금 마감/)
     expect(await context.db!.select().from(bookings)).toHaveLength(1)
     // 60분 코스와 정리 시간 10분, 10분 칸 일곱 개
     expect(await takenSlots()).toHaveLength(7)
@@ -111,9 +111,9 @@ describe('같은 진단사를 같은 시각에 두 번 예약할 수 없다', ()
   it('길이가 다른 코스끼리도 겹치면 막고, 정리 시간이 지난 시각은 바로 받는다', async () => {
     await book('ga', '10:00', { courseIds: [LONG] })
     // 10:00 부터 60분, 정리 10분이라 11:10 까지 찬다.
-    for (const start of ['10:00', '10:30', '11:00']) await expect(book('ga', start), start).rejects.toThrow('방금 찬')
+    for (const start of ['10:00', '10:30', '11:00']) await expect(book('ga', start), start).rejects.toThrow('방금 마감')
     // 앞쪽에서 들어와 겹치는 긴 코스도 막는다.
-    await expect(book('ga', '09:30', { courseIds: [LONG] })).rejects.toThrow('방금 찬')
+    await expect(book('ga', '09:30', { courseIds: [LONG] })).rejects.toThrow('방금 마감')
     await expect(book('ga', '11:30')).resolves.toMatchObject({ status: 'requested', minutes: 20 })
     // 09:30 의 20분 코스는 09:50 에 끝나고 정리하면 10:00 이라 붙여서 받는다.
     await expect(book('ga', '09:30')).resolves.toBeTruthy()
@@ -131,16 +131,16 @@ describe('같은 진단사를 같은 시각에 두 번 예약할 수 없다', ()
 describe('코스 시간과 진단사마다의 시간표를 서버가 지킨다', () => {
   it('점심시간에 걸치거나 마감을 넘기는 시각을 거절한다', async () => {
     expect(await freeOn('ga', 60)).toEqual(['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'])
-    await expect(book('ga', '13:00')).rejects.toThrow('여는 시간에 맞지 않는')
-    await expect(book('ga', '12:30', { courseIds: [LONG] })).rejects.toThrow('여는 시간에 맞지 않는')
-    await expect(book('ga', '17:30', { courseIds: [LONG] })).rejects.toThrow('여는 시간에 맞지 않는')
+    await expect(book('ga', '13:00')).rejects.toThrow('근무 시간을 벗어납니다')
+    await expect(book('ga', '12:30', { courseIds: [LONG] })).rejects.toThrow('근무 시간을 벗어납니다')
+    await expect(book('ga', '17:30', { courseIds: [LONG] })).rejects.toThrow('근무 시간을 벗어납니다')
     // 코스가 점심 전에 끝나면 정리 시간은 점심에 걸쳐도 된다.
     await expect(book('ga', '12:00', { courseIds: [LONG] })).resolves.toBeTruthy()
     await expect(book('ga', '14:00')).resolves.toBeTruthy()
   })
   it('진단사마다 다른 시간표를 따르고, 맡지 않는 코스를 받지 않는다', async () => {
     expect((await sheetOn('na')).windows).toEqual([[840, 1080]])
-    await expect(book('na', '10:00')).rejects.toThrow('여는 시간에 맞지 않는')
+    await expect(book('na', '10:00')).rejects.toThrow('근무 시간을 벗어납니다')
     await expect(book('na', '15:00', { courseIds: [LONG] })).rejects.toThrow('받지 않는 코스')
     await expect(book('na', '14:00')).resolves.toBeTruthy()
   })
@@ -164,17 +164,17 @@ describe('코스 시간과 진단사마다의 시간표를 서버가 지킨다',
     expect((await sheetOn('ga', 4)).windows).toEqual([[600, 780], [840, 1080]])
   })
   it('지난 날, 너무 먼 날, 간격에 맞지 않는 시각을 거절한다', async () => {
-    await expect(book('ga', '10:00', { day: day(-1) })).rejects.toThrow('아직 예약을 받지 않는')
-    await expect(book('ga', '10:00', { day: day(90) })).rejects.toThrow('아직 예약을 받지 않는')
-    await expect(book('ga', '10:10')).rejects.toThrow('시각을 다시')
+    await expect(book('ga', '10:00', { day: day(-1) })).rejects.toThrow('예약 기간을 벗어난')
+    await expect(book('ga', '10:00', { day: day(90) })).rejects.toThrow('예약 기간을 벗어난')
+    await expect(book('ga', '10:10')).rejects.toThrow('시작 시간을 다시')
     await expect(book('ga', '10:00', { start: 605 })).rejects.toThrow('10분 단위')
     await expect(book('ga', '10:00', { day: '2026-02-30' })).rejects.toThrow('날짜를 골라')
     expect(await context.db!.select().from(bookings)).toHaveLength(0)
   })
   it('화면이 보낸 시간과 값을 믿지 않고, 값과 동의, 필수 질문을 확인한다', async () => {
-    await expect(book('ga', '10:00', { minutes: 10 })).rejects.toThrow('시간이나 값이 바뀌었어요')
+    await expect(book('ga', '10:00', { minutes: 10 })).rejects.toThrow('소요 시간이나 금액이 변경되었습니다')
     await expect(book('ga', '10:00', { agreed: false as true })).rejects.toThrow('개인정보')
-    await expect(book('ga', '10:00', { price: 1 })).rejects.toThrow('값이 바뀌었어요')
+    await expect(book('ga', '10:00', { price: 1 })).rejects.toThrow('금액이 변경되었습니다')
     await expect(book('ga', '10:00', { courseIds: ['짧은 코스', '없는 코스'], minutes: 20, price: 10_000 })).rejects.toThrow('받지 않는 코스')
     await expect(book('ga', '10:00', { answers: {} })).rejects.toThrow('답해 주세요')
     await expect(book('ga', '10:00', { phone: '1234' })).rejects.toThrow('전화번호')
@@ -200,7 +200,7 @@ describe('코스와 담은 색을 한 예약으로 잡는다', () => {
     expect(made).toMatchObject({ courses: [LONG, '옷', '화장품'], minutes: 90, price: 85_000, colors: [{ name: '파랑', hex: '#0000aa' }, { name: '빨강', hex: '#aa0000' }] })
     expect(await booking.find(made.code, made.phone)).toMatchObject({ courses: made.courses, colors: made.colors })
     expect(await takenSlots()).toHaveLength(10)
-    for (const start of ['10:30', '11:00', '11:30']) await expect(book('ga', start), start).rejects.toThrow('방금 찬')
+    for (const start of ['10:30', '11:00', '11:30']) await expect(book('ga', start), start).rejects.toThrow('방금 마감')
     await expect(book('ga', '12:00')).resolves.toBeTruthy()
   })
   it('색 이름을 나중에 바꾸거나 지워도 예약에는 담은 때의 색이 남는다', async () => {
@@ -304,8 +304,8 @@ describe('관리자', () => {
   it('막은 시간은 예약되지 않고, 예약이 하나라도 섞이면 아무 날도 막지 않는다', async () => {
     const consultantId = consultants.ga.id
     await adminCalendar.block({ consultantId, days: [day(3), day(4)], from: 600, to: 720, reason: '학회' })
-    await expect(book('ga', '10:30')).rejects.toThrow('방금 찬')
-    await expect(book('ga', '09:30', { courseIds: [LONG] })).rejects.toThrow('방금 찬')
+    await expect(book('ga', '10:30')).rejects.toThrow('방금 마감')
+    await expect(book('ga', '09:30', { courseIds: [LONG] })).rejects.toThrow('방금 마감')
     await expect(book('ga', '09:30')).resolves.toBeTruthy()
     await expect(book('na', '14:00')).resolves.toBeTruthy()
     await book('ga', '15:00', { day: day(5) })
@@ -316,7 +316,7 @@ describe('관리자', () => {
     ])
     await adminCalendar.unblock([sheets.days[0].blocks[0].id])
     await expect(book('ga', '10:30')).resolves.toBeTruthy()
-    await expect(book('ga', '10:30', { day: day(4) })).rejects.toThrow('방금 찬')
+    await expect(book('ga', '10:30', { day: day(4) })).rejects.toThrow('방금 마감')
   })
   it('한 달을 하루 종일 막아도 저장하고, 첫 화면에는 그 진단사 없이 센 상태가 나온다', async () => {
     const days = Array.from({ length: 31 }, (_, index) => day(index + 1))
@@ -352,14 +352,23 @@ describe('관리자', () => {
     expect((await studio.find()).consultants.map(({ name }) => name)).toEqual(['가선생', '다선생'])
     await expect(book('na', '14:00')).rejects.toThrow('받지 않는 코스')
   })
+  it('진단사 사진을 등록하고 제거해도 담당 코스와 시간표를 유지한다', async () => {
+    const [{ id, ...person }] = await adminConsultant.findAll()
+    const image = { url: BASE + '/studio/profile.webp', width: 400, height: 500 }
+    for (const photo of [image, null]) {
+      await adminConsultant.save(id, { ...person, image: photo })
+      const result = (await studio.find()).consultants.find((entry) => entry.id === id)
+      expect(result).toMatchObject({ image: photo, courseIds: person.courseIds, week: person.week })
+    }
+  })
   it('올린 사진만 쓰고, 지운 색이 첫 화면이나 짝에 남으면 저장하지 않는다', async () => {
     const outside = 'https://other.invalid/a.webp'
     await expect(editStudio(({ faces }) => ({ faces: faces.map((face) => ({ ...face, scene: { ...face.scene, cloth: { ...face.scene.cloth, url: outside } } })) }))).rejects.toThrow('올린 사진만')
     await expect(editStudio(({ hero }) => ({ hero: { ...hero, colorIds: ['gone'] } }))).rejects.toThrow('첫 화면에 지운 색')
     await expect(editStudio(() => ({ pairs: [{ leftId: 'red', rightId: 'gone', line: '짝' }] }))).rejects.toThrow('짝에 지운 색')
-    await expect(editStudio(({ courses }) => ({ courses: courses.filter(({ kind }) => kind === 'add') }))).rejects.toThrow("'더하기'가 아닌")
+    await expect(editStudio(({ courses }) => ({ courses: courses.filter(({ kind }) => kind === 'add') }))).rejects.toThrow('1인 또는 2인 코스')
     const [{ id, ...person }] = await adminConsultant.findAll()
-    await expect(adminConsultant.save(id, { ...person, image: { ...person.image, url: outside } })).rejects.toThrow('올린 사진만')
+    await expect(adminConsultant.save(id, { ...person, image: { width: 400, height: 500, url: outside } })).rejects.toThrow('올린 사진만')
   })
   it('스튜디오 정보와 예약 질문을 고치면 화면과 신청에 바로 쓴다', async () => {
     const content = await adminStudio.find()
@@ -370,7 +379,7 @@ describe('관리자', () => {
     const saved = await studio.find()
     expect(saved.studio.koreanName).toBe('새 이름')
     expect((await booking.calendar()).consultants[consultants.ga.id].length).toBeLessThan(33)
-    await expect(book('ga', '10:30')).rejects.toThrow('시각을 다시')
+    await expect(book('ga', '10:30')).rejects.toThrow('시작 시간을 다시')
     const made = await book('ga', '10:00', { answers: { [saved.questions[0].id]: '네', [saved.questions[1].id]: '김보호' } })
     expect(made.answers).toEqual([{ label: '처음 오세요?', value: '네' }, { label: '보호자 이름', value: '김보호' }])
   })

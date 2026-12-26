@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 
 const tabs = [
   { href: '/', label: '홈' },
-  { href: '/compare', label: '대 보기' },
+  { href: '/compare', label: '색 비교' },
   { href: '/courses', label: '코스' },
   { href: '/consultants', label: '진단사' },
   { href: '/reserve', label: '예약' },

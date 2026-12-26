@@ -60,7 +60,7 @@ export const pairSchema = z.object({ leftId: itemId, rightId: itemId, line: text
 /** 예약에 담을 수 있는 색 */
 export const MAX_COLORS = 5
 
-export const KINDS = { one: '혼자', pair: '둘이', add: '더하기' } as const
+export const KINDS = { one: '1인', pair: '2인', add: '추가 옵션' } as const
 export const kindSchema = z.enum(['one', 'pair', 'add'])
 const price = z.number().int('값은 원 단위로 적어 주세요.').min(0, '값은 0원부터 적을 수 있어요.').max(10_000_000, '값이 너무 커요.')
 
@@ -149,7 +149,7 @@ export const studioSchema = z
     for (const [path, noun, list] of [['courses', '코스', courses], ['colors', '색', colors], ['faces', '얼굴', faces]] as const)
       if (new Set(list.map(({ id }) => id)).size !== list.length) issue(path, `주소가 같은 ${noun}이 있어요. 하나를 바꿔 주세요.`)
     const known = new Set(colors.map(({ id }) => id))
-    if (courses.every(({ kind }) => kind === 'add')) issue('courses', "'더하기'가 아닌 코스가 하나는 있어야 해요.")
+    if (courses.every(({ kind }) => kind === 'add')) issue('courses', "1인 또는 2인 코스를 하나 이상 등록해 주세요.")
     if (hero.colorIds.some((id) => !known.has(id))) issue('hero', '첫 화면에 지운 색이 남아 있어요. 다시 골라 주세요.')
     if (pairs.some(({ leftId, rightId }) => !known.has(leftId) || !known.has(rightId))) issue('pairs', '짝에 지운 색이 남아 있어요. 다시 골라 주세요.')
   })
@@ -161,7 +161,7 @@ export const consultantSchema = z.object({
   line: text(60, '한 줄 소개'),
   about: optional(300),
   /** 세로 4:5 */
-  image: imageSchema,
+  image: imageSchema.nullable(),
   /** 실제로 딴 자격만 이름과 발급한 곳을 함께 적는다. */
   certificates: z.array(z.object({ name: text(40, '자격 이름'), issuer: text(40, '발급한 곳') })).max(6, '자격은 여섯 개까지 적을 수 있어요.'),
   /** 맡는 코스 */

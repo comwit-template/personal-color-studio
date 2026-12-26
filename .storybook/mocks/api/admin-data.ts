@@ -31,7 +31,7 @@ function make() {
         bookings.push({
           id: `b${count}`, code: `A${String(count % 90 + 10)}K-DAY${2 + (count % 8)}`, consultantId: consultant.id, consultantName: consultant.name, courses: work.courses.map((course) => course.name), colors: Array.from({ length: count % 4 }, (_, at) => info.colors[(count * 5 + at * 3) % info.colors.length]).map(({ name, hex }) => ({ name, hex })),
           day, start, minutes: work.minutes, price: work.price, name: NAMES[count % NAMES.length], phone: '010-0000-0000', memo: MEMOS[count % MEMOS.length],
-          answers: [{ label: '진단을 받아 보신 적이 있으세요?', value: count % 3 ? '받아 봤어요' : '처음이에요' }],
+          answers: [{ label: '퍼스널컬러 진단 경험', value: count % 3 ? '경험 있음' : '처음' }],
           status, note: '', createdLabel: `${addDays(day < now.day ? day : now.day, -1 - (weekday(day) % 3)).replaceAll('-', '. ')}. 14:2${count % 10}`,
         })
       }

@@ -46,7 +46,7 @@ export function ConsultantForm({ id, initial, onClose }: { id: string | null; in
         </div>
         <Picks label="맡는 코스" items={info?.courses ?? []} value={consultant.courseIds} error={errors.courseIds} onChange={(courseIds) => set({ courseIds })} />
         <TextInput label="소개" multiline value={consultant.about} onChange={(about) => set({ about })} error={errors.about} />
-        <ImageField label="사진 (세로 4:5)" image={consultant.image} onChange={(image) => image && set({ image })} />
+        <ImageField label="사진 (세로 4:5)" image={consultant.image} removable onChange={(image) => set({ image })} />
         <div>
           <p className="text-label font-semibold">자격</p>
           <p className="mt-1 mb-3 text-body-sm text-muted-foreground">실제로 딴 것만 이름과 발급한 곳을 함께 적어 주세요.</p>

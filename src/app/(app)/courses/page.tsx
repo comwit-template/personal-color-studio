@@ -3,7 +3,7 @@ import { buildMetadata } from "@/lib/seo";
 import { PageBones } from "@/services/app/_components";
 import Courses from "@/services/app/page/courses";
 
-export const metadata = buildMetadata({ title: "코스와 가격", description: "1:1 진단, 메이크업까지 하는 진단, 둘이 함께 받는 진단의 시간과 가격이에요.", path: "/courses" });
+export const metadata = buildMetadata({ title: "코스와 가격", description: "1인과 2인 진단의 소요 시간, 가격, 추가 옵션과 결과물을 비교할 수 있습니다.", path: "/courses" });
 
 export default function Page() {
   return (

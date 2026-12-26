@@ -19,11 +19,11 @@ export function VisitSection({ studio, consultants }: { studio: Studio; consulta
         <HoursTable hours={studio.hours} className="mt-6" />
         {first && calendar ? (
           <Link href={`/reserve?consultant=${first.consultant.slug}&day=${first.day}&at=${clock(first.start)}`} className={cn('mt-7 block text-body tabular-nums underline-offset-[7px] hover:underline', focusRing)}>
-            <span className="block text-label text-muted-foreground">가장 빠른 시각</span>
+            <span className="block text-label text-muted-foreground">가장 빠른 예약 시간</span>
             {dayWord(first.day, calendar.now.day)} {clockLabel(first.start)}, {first.consultant.name}
           </Link>
         ) : null}
-        <Link href="/location" className={cn(textLink, 'mt-3')}>찾아오는 법</Link>
+        <Link href="/location" className={cn(textLink, 'mt-3')}>교통편과 주차 안내</Link>
       </div>
       <Photo image={studio.location.image} alt={`${studio.koreanName} 입구`} sizes="(min-width: 768px) 55vw, 100vw" className="aspect-[3/2] w-full max-md:-mx-5 max-md:w-[calc(100%+2.5rem)] max-md:max-w-none" />
     </section>

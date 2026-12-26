@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { mainCourses, spanLabel, won, type Studio } from '@/lib/studio'
+import { mainCourses, duration, won, type Studio } from '@/lib/studio'
 import { cn } from '@/lib/utils'
 import { focusRing } from '@/lib/interaction'
 import { bigTitle, container, Photo, textLink } from '@/services/app/_components'
@@ -21,13 +21,13 @@ export function CourseSection({ studio }: { studio: Studio }) {
                   <span className="block text-title-md font-normal tracking-[-0.03em] underline-offset-8 group-hover:underline md:text-title-lg">{name}</span>
                   <span className="mt-1 block text-body text-pretty text-muted-foreground">{line}</span>
                 </span>
-                <span className="shrink-0 text-right tabular-nums"><span className="block text-body font-medium md:text-title-md">{won(price)}</span><span className="mt-1 block text-label text-muted-foreground">{spanLabel(minutes)}</span></span>
+                <span className="shrink-0 text-right tabular-nums"><span className="block text-body font-medium md:text-title-md">{won(price)}</span><span className="mt-1 block text-label text-muted-foreground">{duration(minutes)}</span></span>
               </Link>
             </li>
           ))}
         </ul>
-        <p className="mt-5 max-w-xl text-label text-pretty text-muted-foreground">{studio.notes.advice}</p>
-        <Link href="/courses" className={cn(textLink, 'mt-2')}>더할 수 있는 것과 받아 가는 것</Link>
+        <p className="mt-5 max-w-xl text-label text-pretty text-muted-foreground">{studio.priceNote}</p>
+        <Link href="/courses" className={cn(textLink, 'mt-2')}>추가 옵션과 진단 결과물 보기</Link>
       </div>
     </section>
   )

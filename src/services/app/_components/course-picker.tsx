@@ -2,7 +2,7 @@
 
 import { CheckIcon } from '@comwit/ui/icons'
 import { Button } from '@/lib/components/ui/button'
-import { KINDS, spanLabel, toggleCourse, won, type Kind, type Studio } from '@/lib/studio'
+import { KINDS, duration, toggleCourse, won, type Kind, type Studio } from '@/lib/studio'
 import { cn } from '@/lib/utils'
 
 /** 가격표. 줄을 누르면 고른다. 혼자와 둘이 가운데 하나, 더하기는 여러 개. */
@@ -28,7 +28,7 @@ export function CoursePicker({ studio, value, only, onChange }: { studio: Studio
                       </span>
                       <span className="shrink-0 text-right tabular-nums">
                         <span className="block text-body font-medium md:text-title-md">{won(course.price)}</span>
-                        <span className="mt-1 block text-label font-normal text-muted-foreground">{spanLabel(course.minutes)}</span>
+                        <span className="mt-1 block text-label font-normal text-muted-foreground">{duration(course.minutes)}</span>
                       </span>
                     </Button>
                   </li>

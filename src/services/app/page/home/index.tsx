@@ -18,9 +18,9 @@ export default function Home() {
   return (
     <>
       <Hero studio={studio} />
+      <CourseSection studio={studio} />
       <TwoColors studio={studio} />
       <ProcessSection studio={studio} />
-      <CourseSection studio={studio} />
       <VisitSection studio={studio} consultants={consultants} />
     </>
   )

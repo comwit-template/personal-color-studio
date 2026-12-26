@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/lib/components/ui/button'
 import { focusRing } from '@/lib/interaction'
-import { inkOn, type Color, type Studio } from '@/lib/studio'
+import { duration, inkOn, won, type Color, type Studio } from '@/lib/studio'
 import { cn } from '@/lib/utils'
 import { container, Drape } from '@/services/app/_components'
 
@@ -18,6 +18,7 @@ const widthOf = ({ english }: Color) => english.length * 0.5 + 0.35
  */
 export function Hero({ studio }: { studio: Studio }) {
   const { hero, name, koreanName } = studio
+  const highlights = [studio.courses.find(({ kind }) => kind === 'one'), studio.courses.find(({ kind }) => kind === 'pair')]
   const colors = hero.colorIds.flatMap((id) => studio.colors.find((color) => color.id === id) ?? [])
   const [at, setAt] = useState(0)
   const [held, setHeld] = useState(false)
@@ -40,11 +41,19 @@ export function Hero({ studio }: { studio: Studio }) {
       <h1 className="sr-only">{name} {koreanName}</h1>
       <Drape scene={hero.scene} mobileScene={hero.mobileScene} hex={color.hex} alt="머리를 흰 띠로 넘긴 맨얼굴과 턱 아래로 펼친 색 천" eager className="absolute inset-0" />
       <div className={cn('absolute inset-x-0 bottom-0 transition-colors delay-300 duration-slower', white ? 'text-white' : 'text-foreground')}>
-        <div className={cn(container, 'grid items-end gap-x-10 pb-5 md:grid-cols-[1fr_auto] md:pb-10')}>
+        <div className={cn(container, 'grid grid-cols-[minmax(0,1fr)] items-end gap-x-6 pb-5 md:grid-cols-[minmax(0,1fr)_20rem] md:pb-10')}>
           <p key={color.id} lang="en" aria-hidden="true" className="hero-word settle font-latin font-extralight whitespace-nowrap md:-ml-[0.05em] md:pb-1">{color.english}</p>
-          <div className="mt-3 md:w-76">
-            <p className="text-body text-pretty md:text-title-sm md:font-light">{hero.text}</p>
-            <div role="radiogroup" aria-label="천의 색" className="mt-1 flex gap-5 md:mt-3 md:gap-6">
+          <div className="mt-3">
+            <p className="text-body font-medium text-pretty">{hero.text}</p>
+            <ul className="mt-3 space-y-1 border-t border-current/40 pt-2 text-label tabular-nums">
+              {highlights.map((course) => course && (
+                <li key={course.id} className="flex justify-between gap-2">
+                  <span>{course.name}</span>
+                  <span className="shrink-0">{duration(course.minutes)} · {course.kind === 'pair' && '총 '}{won(course.price)}</span>
+                </li>
+              ))}
+            </ul>
+            <div role="radiogroup" aria-label="천의 색" className="mt-1 flex flex-wrap gap-x-5 md:gap-x-6">
               {colors.map((item, index) => (
                 <Button
                   key={item.id}
@@ -63,9 +72,9 @@ export function Hero({ studio }: { studio: Studio }) {
                 </Button>
               ))}
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-2 md:mt-4">
-              <a href="#compare" className={cn('flex h-13 items-center justify-center text-body font-medium transition-colors', white ? 'bg-white text-foreground' : 'bg-foreground text-background', focusRing)}>두 색 대 보기</a>
-              <Link href="/reserve" className={cn('flex h-13 items-center justify-center border border-current text-body font-medium', focusRing)}>진단 예약</Link>
+            <div className="mt-2 grid grid-cols-[1.5fr_1fr] gap-2">
+              <Link href="/reserve" className={cn('flex h-13 items-center justify-center text-body font-medium transition-colors', white ? 'bg-white text-foreground' : 'bg-foreground text-background', focusRing)}>진단 코스 선택</Link>
+              <a href="#compare" className={cn('flex h-13 items-center justify-center text-body underline underline-offset-4', focusRing)}>두 색 비교</a>
             </div>
           </div>
         </div>
