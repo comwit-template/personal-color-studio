@@ -110,7 +110,7 @@ export const studio: Studio = {
     address: '○○시 ○○구 햇빛로 12, 3층 (견본 주소)',
     map: wide('map'),
     mapUrl: '',
-    x: 52,
+    x: 55,
     y: 46,
     image: wide('door'),
     guides: [
